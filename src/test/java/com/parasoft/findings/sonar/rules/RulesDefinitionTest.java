@@ -17,6 +17,7 @@ import com.parasoft.findings.utils.rules.RuleDescription;
 import net.lingala.zip4j.ZipFile;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -109,6 +110,22 @@ class RulesDefinitionTest
         rule = mock(RuleDescription.class);
         when(rule.getCategoryId()).thenReturn("OOP");
         assertEquals("cpp", def.getLanguageFor(rule, null));
+    }
+
+    @Test
+    void testDottestRulesFileFilter(@TempDir Path tempDirectory) throws IOException {
+        DottestRulesDefinition definition = new DottestRulesDefinition(mock(Configuration.class));
+        File rulesDirectory = tempDirectory.toFile();
+        File regularRulesFile = new File(rulesDirectory, "rules_dot_wizard.xml");
+        File mappedRulesFile = new File(rulesDirectory, "rules_mapped.xml");
+        File mappedStandardRulesFile = new File(rulesDirectory, "rules_mapped_CWE_4_20.xml");
+        assertTrue(regularRulesFile.createNewFile());
+        assertTrue(mappedRulesFile.createNewFile());
+        assertTrue(mappedStandardRulesFile.createNewFile());
+
+        assertTrue(definition.isRulesFile(regularRulesFile));
+        assertTrue(definition.isRulesFile(mappedRulesFile));
+        assertFalse(definition.isRulesFile(mappedStandardRulesFile));
     }
 
     @ParameterizedTest

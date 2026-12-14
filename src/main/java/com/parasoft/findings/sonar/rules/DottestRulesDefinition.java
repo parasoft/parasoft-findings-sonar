@@ -21,6 +21,8 @@ public class DottestRulesDefinition
     @Override
     protected boolean isRulesFile(File file)
     {
-        return super.isRulesFile(file) && file.getName().startsWith("rules"); //$NON-NLS-1$
+        return super.isRulesFile(file)
+                && file.getName().startsWith("rules") //$NON-NLS-1$
+                && !file.getName().startsWith("rules_mapped_"); //$NON-NLS-1$
     }
 }
