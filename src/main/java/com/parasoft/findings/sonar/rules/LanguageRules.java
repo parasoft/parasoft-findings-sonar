@@ -22,6 +22,7 @@ public class LanguageRules {
     public final String language;
     public final String repositoryId;
     private final List<RuleDescription> _rules = new ArrayList<>();
+    private final Set<String> _ruleIds = new HashSet<>();
 
     public LanguageRules(String language, String repositoryId)
     {
@@ -36,15 +37,13 @@ public class LanguageRules {
 
     public Set<String> getRuleIds()
     {
-        Set<String> result = new HashSet<>();
-        for (RuleDescription rule : _rules) {
-            result.add(rule.getRuleId());
-        }
-        return result;
+        return new HashSet<>(_ruleIds);
     }
 
     public void addRule(RuleDescription rule) {
-        _rules.add(rule);
+        if (_ruleIds.add(rule.getRuleId())) {
+            _rules.add(rule);
+        }
     }
 
     @Override
