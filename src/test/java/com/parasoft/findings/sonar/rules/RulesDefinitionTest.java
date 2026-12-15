@@ -111,6 +111,26 @@ class RulesDefinitionTest
         assertEquals("cpp", def.getLanguageFor(rule, null));
     }
 
+    @Test
+    void testDuplicateRulesAreAddedOnlyOnce() {
+        DottestRulesDefinition definition = new DottestRulesDefinition(mock(Configuration.class));
+        RuleDescription firstRule = mock(RuleDescription.class);
+        RuleDescription duplicateRule = mock(RuleDescription.class);
+        when(firstRule.getRuleId()).thenReturn("CWE.352.VAFT");
+        when(duplicateRule.getRuleId()).thenReturn("CWE.352.VAFT");
+
+        definition.addRules("rules_mapped.xml", java.util.List.of(firstRule));
+        definition.addRules("rules_mapped_CWE_4_20.xml", java.util.List.of(duplicateRule));
+
+        LanguageRules csRules = AbstractRulesDefinition.findLanguageRules(ParasoftProduct.DOTTEST.profileName)
+                .stream()
+                .filter(rules -> "cs".equals(rules.language))
+                .findFirst()
+                .orElseThrow();
+        assertEquals(1, csRules.getRules().size());
+        assertSame(firstRule, csRules.getRules().get(0));
+    }
+
     @ParameterizedTest
     @MethodSource("testDefine_Params")
     void testDefine(AbstractRulesDefinition def) throws IOException {
